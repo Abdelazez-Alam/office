@@ -687,6 +687,47 @@ html[dir=rtl] .mbox.mdl>h2{padding:16px 20px 14px 56px}
 .mbox.mdl>.grid>*{min-width:0}.mbox.mdl>.grid>.full{grid-column:1/-1}
 @media(max-width:560px){.mbox.mdl>.grid{grid-template-columns:1fr}}
 #lm .phbox,#supm .phbox{grid-column:auto!important}
+
+/* v43: تحسينات الواجهة والجوال */
+.bnav,.qa,.offb{display:none}
+.offb{position:sticky;top:0;z-index:130;background:var(--bad);color:#fff;text-align:center;padding:8px 12px;font-weight:700;font-size:.9rem}
+.sk-wrap{display:grid;gap:12px;padding:8px 0}
+.sk{height:96px;border-radius:14px;background:linear-gradient(90deg,var(--surface2) 25%,var(--bd) 45%,var(--surface2) 65%);background-size:200% 100%;animation:skm 1.3s linear infinite}
+.sk-t{height:180px}
+@keyframes skm{to{background-position:-200% 0}}
+.es{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px;text-align:center;color:var(--mut)}
+.es-i{font-size:2.2rem}.es b{color:var(--txt);font-size:1.05rem}
+.toast.hasundo{pointer-events:auto;display:flex;align-items:center;gap:14px}
+.toast .tundo{min-height:32px;padding:4px 14px;border-radius:999px;background:#fff;color:#14532d;font-weight:800;border:0}
+.chip::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-inline-end:6px;vertical-align:1px}
+.chip.c-bad::before{border-radius:1px}
+.chip.c-warn::before{border-radius:0;transform:rotate(45deg)}
+.chip.c-info::before{border-radius:50% 50% 0 50%}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#bkTbl tbody tr[data-sw=call],#ldTbl tbody tr[data-sw=call]{outline:3px solid var(--ok)}
+#bkTbl tbody tr[data-sw=act],#ldTbl tbody tr[data-sw=act]{outline:3px solid var(--bad)}
+@media(max-width:700px){
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  .hdr-add{display:none}
+  .bnav{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--surface);border-top:1px solid var(--bd);box-shadow:0 -6px 22px rgba(0,0,0,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom));align-items:flex-end;justify-content:space-around}
+  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;color:var(--mut);border:0;border-radius:12px;padding:6px 2px;min-height:52px;font-size:.72rem;font-weight:700}
+  .bnav .bfab{border-radius:50%!important;display:flex;align-items:center;justify-content:center;flex:0 0 58px;min-height:58px;width:58px;height:58px;margin-top:-22px;border-radius:50%;background:var(--pri);color:var(--on-pri,#fff);box-shadow:0 8px 20px rgba(0,0,0,.28);padding:0}
+  .bnav .bfab i{font-size:30px;line-height:1;display:block;margin:0}
+  .qa{display:flex;position:fixed;inset:0;z-index:70;background:rgba(10,16,28,.55);align-items:flex-end;justify-content:center}
+  .qa-box{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  .gs{position:sticky;top:6px;z-index:25}
+  .sidebar{z-index:80}.sb-bg{z-index:79}
+  button,select,input{min-height:44px}.sm{min-height:38px}
+  /* لوحة اليوم أولًا: التنبيهات، ثم ما يحتاج انتباهك، ثم المؤشرات والرسوم */
+  #dashBox{display:flex;flex-direction:column}
+  #dashBox .dg2{display:contents}
+  #dashBox .alrow{order:1}#dashBox .dg-side{order:2}#dashBox .hero4{order:3}#dashBox .dg-main{order:4}
+  #dashBox .hero4{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:12px}
+  #dashBox .hero4 .hk{flex:0 0 74%;scroll-snap-align:start}
+}
+@media(min-width:701px){.qa{display:none!important}}
 </style>
 </head>
 <body>
@@ -3474,7 +3515,7 @@ function phonesBlock(phone, o){
 }
 
 /* ---------- رقم الإصدار (للتأكد أن التحديث وصل) ---------- */
-var APP_VERSION = '2026-11-30 · 42';
+var APP_VERSION = '2026-12-06 · 43';
 {
   var _sb2 = sbBuild;
   sbBuild = function(){ _sb2.apply(this, arguments); var s = $('sidebar'); if (s && !s.querySelector('.sb-ver')) s.insertAdjacentHTML('beforeend', '<div class="sb-ver" onclick="location.reload()" title="اضغط لتحديث الصفحة">الإصدار ' + APP_VERSION + ' ↻</div>'); };
@@ -4176,6 +4217,122 @@ $('lf').addEventListener('submit', function(){
 
 /* ---------- أمان: شعار المكتب يُقبل كصورة data فقط (لا يمكن كسر السمة src) ---------- */
 function safeLogo(){ const l = String((settings && settings.logo) || ''); return /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(l) ? l : ''; }
+
+/* ================= v43: تحسينات الواجهة وتجربة الاستخدام (جوال أولًا) ================= */
+
+/* ---------- 1) شريط تنقل سفلي ثابت + زر إضافة سريع ---------- */
+(function(){
+  if ($('bnav')) return;
+  document.body.insertAdjacentHTML('beforeend',
+    '<nav id="bnav" class="bnav noprint" aria-label="التنقل السريع">' +
+    '<button type="button" data-t="d" onclick="showTab(\'d\')"><i>🏠</i><span>الرئيسية</span></button>' +
+    '<button type="button" data-t="b" onclick="showTab(\'b\')"><i>✈️</i><span>الحجوزات</span></button>' +
+    '<button type="button" class="bfab" onclick="qaOpen()" aria-label="إضافة جديد"><i>＋</i></button>' +
+    '<button type="button" data-t="l" onclick="showTab(\'l\')"><i>🔎</i><span>استفسارات</span></button>' +
+    '<button type="button" data-t="m" onclick="sbToggle()"><i>☰</i><span>المزيد</span></button></nav>' +
+    '<div id="qa" class="qa noprint" style="display:none" onclick="if(event.target===this)qaClose()"><div class="qa-box" role="dialog" aria-label="إضافة جديد"><div class="sh-t">ماذا تريد أن تضيف؟</div><div class="sgrid3">' +
+    '<button type="button" class="sb" onclick="qaClose();newBooking()"><i>✈️</i>حجز جديد</button>' +
+    '<button type="button" class="sb" onclick="qaClose();newLead()"><i>🔎</i>استفسار جديد</button>' +
+    '<button type="button" class="sb" onclick="qaClose();newSupplier()"><i>🏢</i>مورد جديد</button></div></div></div>');
+})();
+function qaOpen(){ $('qa').style.display = 'flex'; }
+function qaClose(){ $('qa').style.display = 'none'; }
+function bnavMark(t){ document.querySelectorAll('#bnav button[data-t]').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t); }); }
+{ const f = showTab; showTab = function(t){ f.apply(this, arguments); bnavMark(t); }; }
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') qaClose();
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) { const g = document.querySelector('.gs input'); if (g) { e.preventDefault(); g.focus(); } }
+});
+
+/* ---------- 2) زر الوضع الداكن / الفاتح في القائمة ---------- */
+function modeFlip(){ const dark = document.documentElement.dataset.mode === 'dark'; themeApply({m: dark ? 'light' : 'dark'}); modeBtnLabel(); }
+function modeBtnLabel(){ const b = $('sbMode'); if (b) b.querySelector('span').textContent = document.documentElement.dataset.mode === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'; }
+{ const f = sbBuild; sbBuild = function(){ f.apply(this, arguments); const n = document.querySelector('#sidebar .sb-nav'); if (n && !$('sbMode')) { n.insertAdjacentHTML('beforeend', '<button type="button" id="sbMode" class="sb-i tool" onclick="modeFlip()"><i>🌓</i><span></span></button>'); modeBtnLabel(); } }; }
+
+/* ---------- 3) حالات الشاشة: هيكل تحميل، لا اتصال، فراغ مع إجراء ---------- */
+(function(){
+  const box = $('dashBox'); if (box && !box.innerHTML.trim()) box.innerHTML = '<div class="sk-wrap" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk sk-t"></div></div>';
+  if ($('offb')) return;
+  document.body.insertAdjacentHTML('afterbegin', '<div id="offb" class="offb noprint" role="alert" style="display:none">⚠️ لا يوجد اتصال بالإنترنت — لن تُحفظ التغييرات حتى يعود الاتصال</div>');
+  const sync = function(){ $('offb').style.display = navigator.onLine === false ? 'block' : 'none'; };
+  window.addEventListener('offline', sync); window.addEventListener('online', function(){ sync(); toast('✓ عاد الاتصال', 'ok'); }); sync();
+})();
+function emptyCTA(){
+  const a = document.querySelector('#rows td.empty'); if (a && !data.length) a.innerHTML = '<div class="es"><div class="es-i">✈️</div><b>لا توجد حجوزات بعد</b><button type="button" onclick="newBooking()">＋ سجّل أول حجز</button></div>';
+  const b = document.querySelector('#lrows td.empty'); if (b && !leads.length) b.innerHTML = '<div class="es"><div class="es-i">🔎</div><b>لا توجد استفسارات بعد</b><button type="button" onclick="newLead()">＋ استفسار جديد</button></div>';
+}
+{ const f = render; render = function(){ f.apply(this, arguments); try { emptyCTA(); a11yScan(); } catch (e) {} }; }
+
+/* ---------- 4) إشعار مع زر «تراجع» ---------- */
+toast = function(msg, kind, undo){
+  const el = $('toast'); el.textContent = msg;
+  if (undo) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tundo'; b.textContent = 'تراجع'; b.onclick = function(){ el.className = 'toast'; clearTimeout(toastT); undo(); }; el.appendChild(b); }
+  el.className = 'toast show ' + (kind || '') + (undo ? ' hasundo' : '');
+  clearTimeout(toastT); toastT = setTimeout(function(){ el.className = 'toast'; }, undo ? 6000 : 2600);
+};
+function withUndo(name, label){
+  const f = window[name]; if (typeof f !== 'function') return;
+  window[name] = function(){
+    const before = new Set(trash.map(function(t){ return t.id; })); const r = f.apply(this, arguments);
+    const nw = trash.filter(function(t){ return !before.has(t.id); });
+    if (nw.length) { const tid = nw[0].id; toast(label, 'ok', function(){ trashRestore(tid); toast('↩ تم الاسترجاع', 'ok'); }); }
+    return r;
+  };
+}
+withUndo('del', '🗑 نُقل الحجز إلى السلة'); withUndo('delLead', '🗑 نُقل الاستفسار إلى السلة');
+
+/* ---------- 5) سحب الصف: يمينًا اتصال، يسارًا حذف (حجوزات) أو تحويل لحجز (استفسارات) ---------- */
+(function(){
+  let tr = null, x0 = 0, y0 = 0, dx = 0, dy = 0, lock = false;
+  function rowPhone(r){
+    const a = r.querySelector('a.wa'); if (a) { const m = /wa\.me\/(\d+)/.exec(a.getAttribute('href') || ''); if (m) return '+' + m[1]; }
+    const m2 = /(\+?\d[\d ]{8,15}\d)/.exec(r.textContent || ''); return m2 ? m2[1].replace(/ /g, '') : '';
+  }
+  function findBtn(r, re, words){
+    return [].slice.call(r.querySelectorAll('button')).find(function(b){ const o = b.getAttribute('onclick') || ''; return re.test(o) || words.some(function(w){ return (b.textContent || '').indexOf(w) > -1; }); });
+  }
+  function reset(){ if (tr) { tr.style.transform = ''; tr.style.transition = ''; tr.removeAttribute('data-sw'); } tr = null; }
+  document.addEventListener('touchstart', function(e){
+    if (window.innerWidth > 700 || e.touches.length !== 1 || e.target.closest('input,select,textarea,button,a,.amenu')) return;
+    const r = e.target.closest('#bkTbl tbody tr, #ldTbl tbody tr'); if (!r || r.querySelector('td.empty')) return;
+    tr = r; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; lock = false;
+  }, {passive: true});
+  document.addEventListener('touchmove', function(e){
+    if (!tr) return; dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+    if (!lock && Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { reset(); return; }
+    if (Math.abs(dx) > 14) lock = true;
+    if (lock) { tr.style.transition = 'none'; tr.style.transform = 'translateX(' + Math.max(-110, Math.min(110, dx)) + 'px)'; tr.setAttribute('data-sw', dx > 70 ? 'call' : dx < -70 ? 'act' : ''); }
+  }, {passive: true});
+  document.addEventListener('touchend', function(){
+    if (!tr) return; const r = tr, d = dx; reset();
+    if (d > 90) { const p = rowPhone(r); if (p) location.href = 'tel:' + p; else toast('لا يوجد رقم هاتف لهذا الصف'); }
+    else if (d < -90) {
+      if (r.closest('#bkTbl')) { const b = findBtn(r, /^del\(/, ['حذف']); if (b) b.click(); }
+      else { const b = findBtn(r, /^convertLead\(/, ['تحويل']); if (b) b.click(); else toast('افتح قائمة ⋯ واختر «تحويل لحجز»'); }
+    }
+  }, {passive: true});
+  document.addEventListener('touchcancel', reset, {passive: true});
+  /* تلميح لمرة واحدة */
+  { const f = showTab; showTab = function(t){ f.apply(this, arguments);
+    if ((t === 'b' || t === 'l') && window.innerWidth <= 700 && 'ontouchstart' in window) { try { if (!localStorage.getItem('office_swipe_hint')) { localStorage.setItem('office_swipe_hint', '1'); setTimeout(function(){ toast('💡 اسحب الصف: يمينًا للاتصال، يسارًا للحذف/التحويل'); }, 700); } } catch (e) {} } }; }
+})();
+
+/* ---------- 6) حقول الجوال: لوحة أرقام مناسبة + تركيز تلقائي + أسماء للأزرار (إمكانية الوصول) ---------- */
+function a11yScan(){
+  document.querySelectorAll('input').forEach(function(i){
+    if (/phone|tel|mobile/i.test(i.id || '') && !i.getAttribute('inputmode')) i.setAttribute('inputmode', 'tel');
+    else if (i.type === 'number' && !i.getAttribute('inputmode')) i.setAttribute('inputmode', 'decimal');
+  });
+  document.querySelectorAll('button:not([aria-label])').forEach(function(b){
+    const t = (b.textContent || '').trim();
+    if (b.title) b.setAttribute('aria-label', b.title);
+    else if (b.classList.contains('mx')) b.setAttribute('aria-label', 'إغلاق');
+    else if (t.length <= 2 && t) b.setAttribute('aria-label', t === '⋯' ? 'إجراءات' : t === '✕' ? 'إغلاق' : t);
+  });
+}
+{ const f = bkOpen; bkOpen = function(){ f.apply(this, arguments); a11yScan(); setTimeout(function(){ try { if (!$('id').value) $('name').focus(); } catch (e) {} }, 80); }; }
+{ const f = lmOpen; lmOpen = function(){ f.apply(this, arguments); a11yScan(); }; }
+a11yScan();
 
 const _render = render;
 render = function(){ render3(); refreshLists(); refreshCustAll(); _render(); renderLeads(); renderGrouped(); renderPeople(); renderTasks(); updateCounts(); };
