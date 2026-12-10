@@ -728,6 +728,30 @@ html[dir=rtl] .mbox.mdl>h2{padding:16px 20px 14px 56px}
   #dashBox .hero4 .hk{flex:0 0 74%;scroll-snap-align:start}
 }
 @media(min-width:701px){.qa{display:none!important}}
+
+/* v44: صفحة الإدارة */
+#tabAdmin .adm-sec{margin-bottom:14px}
+#tabAdmin h3{margin:0 0 10px;font-size:1.02rem}
+.adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.adm-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.adm-kv>div{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.adm-kv b{display:block;font-size:1.15rem}
+.adm-kv span{font-size:.8rem;color:var(--mut)}
+.adm-bar{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:6px 0 2px}
+.adm-bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.adm-bar.warn i{background:var(--warn,#d98a00)}.adm-bar.bad i{background:var(--bad)}
+.adm-note{font-size:.85rem;color:var(--mut);line-height:1.7}
+.adm-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.adm-list li{background:var(--surface2);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+.adm-g{margin:8px 0;font-size:.88rem}
+.adm-gr{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px;padding:7px 4px;border-bottom:1px solid var(--bd)}
+.adm-gh{font-weight:800;color:var(--mut)}
+.adm-ok{color:var(--ok);font-weight:700}.adm-warn{color:var(--warn,#d98a00);font-weight:700}.adm-bad{color:var(--bad);font-weight:700}
+.adm-prev{border:2px dashed var(--bd);border-radius:14px;padding:10px 12px;margin:10px 0}
+.adm-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.adm-links button{min-height:46px}
+@media print{#tabAdmin{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -1185,6 +1209,8 @@ html[dir=rtl] .mbox.mdl>h2{padding:16px 20px 14px 56px}
     }
     return r;
   }
+  window.cloudRpc = async (fn, args) => (await sb('POST', '/rest/v1/rpc/' + fn, {json: args || {}})).json();
+  window.cloudPing = () => sb('GET', '/rest/v1/settings?select=*&limit=1');
   const UPSERT = {Prefer: 'resolution=merge-duplicates,return=minimal'};
   async function fetchAll(table, select, order){
     const out = []; let off = 0;
@@ -3515,7 +3541,7 @@ function phonesBlock(phone, o){
 }
 
 /* ---------- رقم الإصدار (للتأكد أن التحديث وصل) ---------- */
-var APP_VERSION = '2026-12-06 · 43';
+var APP_VERSION = '2026-12-10 · 44';
 {
   var _sb2 = sbBuild;
   sbBuild = function(){ _sb2.apply(this, arguments); var s = $('sidebar'); if (s && !s.querySelector('.sb-ver')) s.insertAdjacentHTML('beforeend', '<div class="sb-ver" onclick="location.reload()" title="اضغط لتحديث الصفحة">الإصدار ' + APP_VERSION + ' ↻</div>'); };
@@ -4338,6 +4364,163 @@ const _render = render;
 render = function(){ render3(); refreshLists(); refreshCustAll(); _render(); renderLeads(); renderGrouped(); renderPeople(); renderTasks(); updateCounts(); };
 try { $('fGroup').value = localStorage.getItem('office_group') || 'cust'; $('fSort').value = localStorage.getItem('office_sort') || 'near'; } catch(e) {} refreshLists(); resetForm(); resetLeadForm(); render(); showTab('t'); initV10();
 pollInquiries();
+
+/* ================= v44: صفحة الإدارة (نسخ احتياطي، سلة وتنظيف، حالة النظام، إعدادات) ================= */
+const ADM_FREE_DB = 500 * 1048576, ADM_FREE_ST = 1024 * 1048576;
+const admMB = b => (b / 1048576).toFixed(b < 10485760 ? 2 : 1) + ' MB';
+const admNum = n => (+n || 0).toLocaleString('ar-EG');
+let admPrev = null, admStat = null;
+const admGrid = (head, rows) => '<div class="adm-g"><div class="adm-gr adm-gh">' + head.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>' + rows.map(function(r){ return '<div class="adm-gr">' + r.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
+
+/* ----- النسخ الاحتياطي ----- */
+{ const f = backup; backup = function(){ f.apply(this, arguments); settings.lastBackup = new Date().toISOString(); try { saveSettings(); } catch (e) {} admBadge(); if ($('tabAdmin') && $('tabAdmin').style.display !== 'none') admRender(); }; }
+function admBackupDays(){ return Math.max(1, +settings.backupDays || 7); }
+function admBackupAge(){ const t = settings.lastBackup ? new Date(settings.lastBackup).getTime() : 0; return t ? Math.floor((Date.now() - t) / 86400000) : null; }
+function admBadge(){ const e = $('sbBd_admin'); if (!e) return; const a = admBackupAge(); e.textContent = (a === null || a >= admBackupDays()) ? '!' : ''; }
+function admCollections(obj){ return [['customers', 'الحجوزات', data], ['leads', 'الاستفسارات', leads], ['clients', 'بيانات العملاء الإضافية', clients], ['suppliers', 'الموردون', suppliers], ['payments', 'الدفعات', payments], ['expenses', 'المصروفات', expenses], ['gifts', 'الهدايا', gifts], ['trash', 'السلة', trash]].map(function(c){ const inFile = Array.isArray(obj) ? (c[0] === 'customers' ? obj : null) : (Array.isArray(obj[c[0]]) ? obj[c[0]] : null); return {k: c[0], label: c[1], now: c[2].length, file: inFile ? inFile.length : null}; }); }
+function admPickRestore(){ $('admRestoreFile').click(); }
+function admReadRestore(ev){
+  const f = ev.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = function(){ try { const obj = JSON.parse(rd.result); const arr = Array.isArray(obj) ? obj : obj.customers; if (!Array.isArray(arr)) throw 0; admPrev = {obj: obj, name: f.name}; } catch (e) { admPrev = null; alert('الملف غير صالح: ليس نسخة احتياطية من هذا النظام.'); } ev.target.value = ''; admRender(); };
+  rd.readAsText(f);
+}
+function admCancelRestore(){ admPrev = null; admRender(); }
+function admApplyRestore(){
+  if (!admPrev) return; const obj = admPrev.obj;
+  if (!confirm('سيتم استبدال بياناتك الحالية بمحتوى الملف.\nسأنزّل أولًا نسخة من بياناتك الحالية للأمان.\n\nمتابعة؟')) return;
+  download('نسخة-قبل-الاسترجاع-' + todayStr() + '.json', JSON.stringify({customers: data, leads: leads, rewards: rewards, settings: settings, clients: clients, gifts: gifts, suppliers: suppliers, payments: payments, trash: trash, expenses: expenses}), 'application/json');
+  const arr = Array.isArray(obj) ? obj : obj.customers; data = arr; save();
+  if (!Array.isArray(obj)) {
+    if (Array.isArray(obj.leads)) { leads = obj.leads; saveLeads(); }
+    if (obj.rewards) { rewards = obj.rewards; saveRewards(); }
+    if (Array.isArray(obj.clients)) { clients = obj.clients; CM = new Map(clients.map(function(c){ return [c.id, c]; })); syncList('clients', clients); }
+    if (Array.isArray(obj.gifts)) { gifts = obj.gifts; syncList('gifts', gifts); }
+    if (Array.isArray(obj.suppliers)) { suppliers = obj.suppliers; syncList('suppliers', suppliers); }
+    if (Array.isArray(obj.payments)) { payments = obj.payments; syncList('payments', payments); }
+    if (Array.isArray(obj.trash)) { trash = obj.trash; syncList('trash', trash); }
+    if (Array.isArray(obj.expenses)) { expenses = obj.expenses; syncList('expenses', expenses); }
+    if (obj.settings && typeof obj.settings === 'object') { const lb = settings.lastBackup; settings = Object.assign({threshold: 3}, obj.settings); if (lb) settings.lastBackup = lb; saveSettings(); }
+  }
+  admPrev = null; render(); admRender(); toast('✓ تم الاسترجاع', 'ok');
+}
+function admBackupHtml(){
+  const age = admBackupAge(), lim = admBackupDays(); let st, cls;
+  if (age === null) { st = 'لم تُنزَّل نسخة من هذا الحساب بعد'; cls = 'adm-bad'; }
+  else if (age >= lim) { st = 'آخر نسخة قبل ' + age + ' يومًا — تأخرت عن موعدها'; cls = 'adm-warn'; }
+  else { st = age === 0 ? 'آخر نسخة: اليوم' : 'آخر نسخة قبل ' + age + ' يومًا'; cls = 'adm-ok'; }
+  let h = '<div class="card adm-sec"><h3>💾 النسخ الاحتياطي</h3><div class="' + cls + '">' + st + '</div><div class="adm-note">تُحفظ بياناتك على Supabase، لكن النسخة الاحتياطية على جهازك تحميك من الحذف الخاطئ أو توقف الخدمة. التنبيه يظهر كل ' + lim + ' أيام (غيّره من «الإعدادات» أدناه).</div>' +
+    '<div class="adm-row"><button type="button" onclick="backup()">💾 نزّل نسخة الآن</button><button type="button" class="sec" onclick="admPickRestore()">♻ استرجاع من ملف…</button></div>' +
+    '<input type="file" id="admRestoreFile" accept=".json,application/json" style="display:none" onchange="admReadRestore(event)">';
+  if (admPrev) {
+    h += '<div class="adm-prev"><b>معاينة الاسترجاع — ' + esc(admPrev.name) + '</b>' + admGrid(['البند', 'الحالي', 'في الملف'], admCollections(admPrev.obj).map(function(c){ const d = c.file === null ? '—' : admNum(c.file); return [c.label, admNum(c.now), c.file !== null && c.file < c.now ? '<b class="adm-warn">' + d + '</b>' : d]; })) +
+      '<div class="adm-note">الأرقام الصفراء: الملف أقدم أو أصغر من بياناتك الحالية، فستفقد الفرق. ستُنزَّل نسخة أمان من بياناتك الحالية تلقائيًا قبل الاسترجاع.</div>' +
+      '<div class="adm-row"><button type="button" class="danger" onclick="admApplyRestore()">تأكيد الاسترجاع</button><button type="button" class="sec" onclick="admCancelRestore()">إلغاء</button></div></div>';
+  }
+  return h + '</div>';
+}
+
+/* ----- السلة والتنظيف ----- */
+const admKinds = {booking: 'حجوزات', lead: 'استفسارات', client: 'عملاء', supplier: 'موردون', payment: 'دفعات', expense: 'مصروفات', gift: 'هدايا'};
+function admTrashOld(days){ return trash.filter(function(t){ return t.deletedAt && trashDays(t) >= days; }); }
+function admPurge(list, label){
+  if (!list.length) { toast('لا توجد عناصر'); return; }
+  if (!confirm('حذف نهائي لـ ' + list.length + ' عنصر (' + label + ')؟\nلا يمكن التراجع، وتُحذف مرفقات الحجوزات ودفعاتها.\n\nنصيحة: نزّل نسخة احتياطية أولًا.')) return;
+  list.slice().forEach(function(t){ trashPermDelete(t); }); syncList('trash', trash); render(); admRender(); toast('🗑 حُذف ' + list.length + ' عنصر نهائيًا', 'ok');
+}
+function admPurgeAll(){ admPurge(trash.slice(), 'كل السلة'); }
+function admPurgeOld(){ admPurge(admTrashOld(30), 'الأقدم من 30 يومًا'); }
+function admOrphans(){
+  const keys = new Set(); data.concat(leads).forEach(function(r){ try { keys.add(ckey(r)); } catch (e) {} });
+  return clients.filter(function(c){ return !keys.has(c.id); }).map(function(c){
+    const has = !!(c.name || c.phone || c.phones || c.birthday || c.passportExpiry || c.notes || c.idNo || c.companions || c.prefAirline || c.prefSeat || c.prefMeal || c.email);
+    return {c: c, empty: !has};
+  });
+}
+function admDelClient(id){
+  const c = clients.find(function(x){ return x.id === id; }); if (!c) return;
+  const info = [c.name, c.phones, c.birthday, c.passportExpiry].filter(Boolean).join(' · ') || 'بلا بيانات';
+  if (!confirm('حذف سجل العميل الإضافي «' + id + '»؟\n(' + info + ')\nلا يمكن التراجع.')) return;
+  clients = clients.filter(function(x){ return x.id !== id; }); CM.delete(id); syncList('clients', clients); render(); admRender(); toast('🗑 تم الحذف', 'ok');
+}
+function admDelEmptyClients(){ const e = admOrphans().filter(function(o){ return o.empty; }); if (!e.length) return; if (!confirm('حذف ' + e.length + ' سجل فارغ تمامًا؟')) return; const ids = new Set(e.map(function(o){ return o.c.id; })); clients = clients.filter(function(x){ return !ids.has(x.id); }); ids.forEach(function(i){ CM.delete(i); }); syncList('clients', clients); render(); admRender(); toast('🗑 تم الحذف', 'ok'); }
+function admDupes(){
+  const norm = function(s){ return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+  const ppl = data.map(function(r){ return {n: r.name, p: r.phone}; }).concat(leads.map(function(r){ return {n: r.name, p: r.phone}; }));
+  const byP = new Map(), byN = new Map();
+  ppl.forEach(function(x){ const k = ckp(x.p), n = norm(x.n);
+    if (k) { if (!byP.has(k)) byP.set(k, new Set()); if (n) byP.get(k).add(n); }
+    if (n) { if (!byN.has(n)) byN.set(n, new Set()); if (k) byN.get(n).add(k); } });
+  const a = [], b = [];
+  byP.forEach(function(v, k){ if (v.size > 1) a.push({k: k, v: [...v]}); });
+  byN.forEach(function(v, n){ if (v.size > 1) b.push({n: n, v: [...v]}); });
+  return {samePhone: a, sameName: b};
+}
+function admCleanHtml(){
+  const kinds = {}; trash.forEach(function(t){ kinds[t.kind] = (kinds[t.kind] || 0) + 1; });
+  const old = admTrashOld(30).length, orph = admOrphans(), emp = orph.filter(function(o){ return o.empty; }).length, d = admDupes();
+  let h = '<div class="card adm-sec"><h3>🧹 السلة والتنظيف</h3>';
+  h += '<div class="adm-kv"><div><b>' + admNum(trash.length) + '</b><span>عناصر في السلة</span></div><div><b>' + admNum(old) + '</b><span>أقدم من 30 يومًا</span></div><div><b>' + admNum(orph.length) + '</b><span>سجلات عملاء يتيمة</span></div><div><b>' + admNum(d.samePhone.length + d.sameName.length) + '</b><span>اشتباه تكرار</span></div></div>';
+  h += '<div class="adm-note">' + (Object.keys(kinds).length ? Object.keys(kinds).map(function(k){ return (admKinds[k] || k) + ': ' + kinds[k]; }).join(' · ') : 'السلة فارغة.') + '</div>';
+  h += '<div class="adm-row"><button type="button" class="sec" onclick="accTab=\'trash\';showTab(\'s\')">🗑 فتح السلة</button><button type="button" class="sec" onclick="admPurgeOld()"' + (old ? '' : ' disabled') + '>حذف الأقدم من 30 يومًا</button><button type="button" class="danger" onclick="admPurgeAll()"' + (trash.length ? '' : ' disabled') + '>تفريغ السلة نهائيًا</button></div>';
+  h += '<h3 style="margin-top:16px">سجلات عملاء يتيمة</h3><div class="adm-note">سجل إضافي (هواتف، تواريخ جواز…) لا يطابقه أي حجز أو استفسار حاليًا. افحص كل سجل قبل حذفه.</div>';
+  h += orph.length ? '<ul class="adm-list">' + orph.map(function(o){ const c = o.c; return '<li><span><b dir="ltr">' + esc(c.id) + '</b> ' + (o.empty ? '<span class="adm-warn">فارغ تمامًا</span>' : esc([c.name, c.phones, c.birthday && ('ميلاد ' + c.birthday), c.passportExpiry && ('جواز ' + c.passportExpiry)].filter(Boolean).join(' · '))) + '</span><button type="button" class="sec sm" onclick="admDelClient(\'' + jq(c.id) + '\')">حذف</button></li>'; }).join('') + '</ul>' + (emp > 1 ? '<div class="adm-row"><button type="button" class="sec" onclick="admDelEmptyClients()">حذف الفارغة كلها (' + emp + ')</button></div>' : '') : '<div class="adm-ok">لا توجد سجلات يتيمة ✓</div>';
+  h += '<h3 style="margin-top:16px">اشتباه تكرار</h3><div class="adm-note">للمراجعة فقط، ولا يُدمج شيء تلقائيًا. صحّح الاسم أو الرقم من «العملاء» إن كان خطأ إدخال.</div>';
+  const lines = d.samePhone.slice(0, 12).map(function(x){ return '<li><span>نفس الرقم <b dir="ltr">' + esc(x.k) + '</b> بأسماء مختلفة: ' + x.v.map(esc).join(' / ') + '</span></li>'; }).concat(d.sameName.slice(0, 12).map(function(x){ return '<li><span>نفس الاسم <b>' + esc(x.n) + '</b> بأرقام مختلفة (' + x.v.length + ')</span></li>'; }));
+  return h + (lines.length ? '<ul class="adm-list">' + lines.join('') + '</ul>' : '<div class="adm-ok">لا يوجد اشتباه تكرار ✓</div>') + '</div>';
+}
+
+/* ----- حالة النظام ----- */
+async function admLoadStatus(){
+  const out = {online: navigator.onLine !== false, ping: null, stats: null, err: ''};
+  try { const t = performance.now(); await cloudPing(); out.ping = Math.round(performance.now() - t); } catch (e) { out.err = e.message || 'تعذر الاتصال'; }
+  try { out.stats = await cloudRpc('admin_db_stats'); } catch (e) { out.statsErr = e.message || ''; }
+  admStat = out; admRender();
+}
+function admBar(used, limit){ const p = Math.min(100, used / limit * 100); return '<div class="adm-bar ' + (p > 90 ? 'bad' : p > 75 ? 'warn' : '') + '"><i style="width:' + p.toFixed(1) + '%"></i></div><div class="adm-note">' + admMB(used) + ' من ' + admMB(limit) + ' (' + p.toFixed(1) + '٪) — حد الخطة المجانية</div>'; }
+function admStatusHtml(){
+  let h = '<div class="card adm-sec"><h3>🩺 حالة النظام</h3>';
+  if (!admStat) return h + '<div class="sk-wrap"><div class="sk"></div></div><div class="adm-note">جارٍ الفحص…</div></div>';
+  const s = admStat; let sess = ''; try { sess = (JSON.parse(localStorage.getItem('office_session') || '{}') || {}).email || ''; } catch (e) {}
+  h += '<div class="adm-kv"><div><b class="' + (s.err ? 'adm-bad' : 'adm-ok') + '">' + (s.err ? 'متعذر' : 'متصل') + '</b><span>الاتصال بـ Supabase' + (s.ping !== null ? ' · ' + s.ping + 'ms' : '') + '</span></div><div><b>' + esc(APP_VERSION) + '</b><span>إصدار البرنامج</span></div><div><b style="font-size:.9rem" dir="ltr">' + esc(sess || '—') + '</b><span>الحساب</span></div></div>';
+  if (s.err) h += '<div class="adm-bad">' + esc(s.err) + '</div>';
+  if (s.stats) {
+    const st = s.stats, r = st.rows || {};
+    h += '<h3>مساحة قاعدة البيانات</h3>' + admBar(st.db_bytes, ADM_FREE_DB) + '<h3>مساحة الملفات (التذاكر والمستندات) — ' + admNum(st.storage_files) + ' ملف</h3>' + admBar(st.storage_bytes, ADM_FREE_ST);
+    const local = {bookings: data.length, leads: leads.length, clients: clients.length, suppliers: suppliers.length, payments: payments.length, expenses: expenses.length, gifts: gifts.length, trash: trash.length};
+    const names = {bookings: 'حجوزات', leads: 'استفسارات', inquiries: 'طلبات «اسأل»', clients: 'عملاء (إضافي)', suppliers: 'موردون', payments: 'دفعات', expenses: 'مصروفات', gifts: 'هدايا', trash: 'السلة'};
+    h += admGrid(['الجدول', 'على الخادم', 'في المتصفح'], Object.keys(names).map(function(k){ const sv = +r[k] || 0, lc = local[k]; const diff = lc !== undefined && lc !== sv; return [names[k], admNum(sv), lc === undefined ? '—' : (diff ? '<b class="adm-warn">' + admNum(lc) + '</b>' : admNum(lc))]; })) + '<div class="adm-note">اختلاف الأرقام (الصفراء) يعني أن المتصفح لم يزامن بعد — حدّث الصفحة.</div>';
+  } else h += '<div class="adm-warn">إحصاءات الحجم غير متاحة' + (s.statsErr ? ' (' + esc(s.statsErr) + ')' : '') + '. شغّل ملف admin-stats.sql مرة واحدة في Supabase.</div>';
+  h += '<div class="adm-row"><button type="button" class="sec" onclick="admStat=null;admRender();admLoadStatus()">🔄 إعادة الفحص</button></div>';
+  return h + '</div>';
+}
+
+/* ----- الإعدادات المجمّعة ----- */
+function admOpenPane(p){ openSettings(); setPane(p); }
+function admSetDays(v){ settings.backupDays = +v || 7; saveSettings(); admBadge(); admRender(); toast('✓ تم الحفظ', 'ok'); }
+function admSettingsHtml(){
+  const o = office(), d = admBackupDays();
+  return '<div class="card adm-sec"><h3>⚙️ الإعدادات</h3><div class="adm-note">المكتب: <b>' + esc(o.name || 'غير محدد') + '</b> · ' + esc(o.phone || 'بلا هاتف') + (o.currency ? ' · العملة: ' + esc(o.currency) : '') + '</div>' +
+    '<div class="adm-links" style="margin:10px 0"><button type="button" class="sec" onclick="admOpenPane(\'office\')">🏢 بيانات المكتب والشعار</button><button type="button" class="sec" onclick="admOpenPane(\'msgs\')">💬 الرسائل الجاهزة</button><button type="button" class="sec" onclick="admOpenPane(\'ask\')">🌐 صفحة العملاء وQR</button><button type="button" class="sec" onclick="admOpenPane(\'look\')">🎨 المظهر</button></div>' +
+    '<div class="adm-row"><label for="admDays">تنبيه النسخ الاحتياطي كل</label><select id="admDays" onchange="admSetDays(this.value)">' + [3, 7, 14, 30].map(function(n){ return '<option value="' + n + '"' + (n === d ? ' selected' : '') + '>' + n + ' أيام</option>'; }).join('') + '</select></div>' +
+    '<div class="adm-row"><button type="button" class="sec" onclick="try{localStorage.removeItem(\'office_swipe_hint\')}catch(e){}toast(\'✓ ستظهر تلميحات الواجهة من جديد\',\'ok\')">إعادة تلميحات الواجهة</button><button type="button" class="sec" onclick="cloudLogout()">🚪 تسجيل الخروج</button></div></div>';
+}
+
+/* ----- الصفحة ----- */
+function admRender(){
+  const b = $('tabAdmin'); if (!b) return;
+  const keep = b.scrollTop;
+  b.innerHTML = '<div class="card adm-sec"><h2>🛠 الإدارة</h2><div class="c-sub">صيانة النظام وحالته. لا تحتاجها يوميًا.</div></div>' + admBackupHtml() + admCleanHtml() + admStatusHtml() + admSettingsHtml();
+  b.scrollTop = keep;
+}
+(function(){
+  if ($('tabAdmin')) return;
+  const host = $('tabLeads'); if (host) host.insertAdjacentHTML('beforebegin', '<div id="tabAdmin" style="display:none"></div>');
+})();
+{ const f = showTab; showTab = function(t){ f.apply(this, arguments); const a = $('tabAdmin'); if (!a) return; if (t === 'admin') { document.querySelectorAll('.sb-i.on').forEach(function(x){ x.classList.remove('on'); }); a.style.display = ''; admRender(); admLoadStatus(); window.scrollTo(0, 0); const m = document.querySelector('.sb-i[data-t=admin]'); if (m) m.classList.add('on'); } else a.style.display = 'none'; }; }
+{ const f = sbBuild; sbBuild = function(){ f.apply(this, arguments); const t = document.querySelector('#sidebar .sb-i.tool'); if (t && !$('sbAdmin')) t.insertAdjacentHTML('beforebegin', '<button type="button" id="sbAdmin" class="sb-i tool" data-t="admin" onclick="sbClose();showTab(\'admin\')"><i>🛠</i><span>الإدارة</span><em class="sb-bd" id="sbBd_admin"></em></button>'); admBadge(); }; }
+{ const f = sbBadges; sbBadges = function(){ f.apply(this, arguments); admBadge(); }; }
+sbBuild(); admBadge();
+
 </script>
 </body>
 </html>
